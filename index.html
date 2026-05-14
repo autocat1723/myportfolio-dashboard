@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GUS CAPITAL">
+<title>GUS CAPITAL — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF7F2;
+    --gold: #B8963E;
+    --gold-light: #D4AF5A;
+    --dark: #1A1610;
+    --charcoal: #2C2820;
+    --muted: #8A7D6B;
+    --green: #2D6A4F;
+    --green-light: #52B788;
+    --red: #8B3A3A;
+    --red-light: #C1666B;
+    --border: rgba(184,150,62,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    background: var(--cream); color: var(--dark);
+    font-family: 'Josefin Sans', sans-serif; font-weight: 300;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(184,150,62,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(74,55,40,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header { background: var(--dark); padding: 20px 24px 16px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(184,150,62,0.3); }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; letter-spacing: 4px; color: var(--gold-light); }
+  .brand span { color: rgba(212,175,90,0.5); font-size: 11px; display: block; letter-spacing: 6px; margin-top: 2px; }
+  .last-update { font-size: 9px; color: var(--muted); letter-spacing: 2px; text-align: right; }
+  #update-time { color: var(--gold-light); }
+  #refresh-btn {
+    background: none; border: 1px solid var(--border); color: var(--gold-light);
+    font-family: 'Josefin Sans', sans-serif; font-size: 9px; letter-spacing: 2px;
+    cursor: pointer; margin-top: 8px; width: 100%; height: 44px;
+    touch-action: manipulation; transition: background 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  #refresh-btn:active { background: rgba(184,150,62,0.1); }
+  #refresh-btn.loading { opacity: 0.5; pointer-events: none; }
+  .spinner {
+    display: inline-block; width: 10px; height: 10px;
+    border: 1px solid rgba(184,150,62,0.3); border-top-color: var(--gold-light);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #countdown { font-size: 8px; letter-spacing: 2px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  /* TOTAL */
+  .total-section { background: var(--dark); padding: 20px 24px 24px; border-bottom: 1px solid rgba(184,150,62,0.15); }
+  .total-label { font-size: 8px; letter-spacing: 4px; color: var(--muted); margin-bottom: 6px; }
+  .total-value { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 300; color: var(--cream); letter-spacing: 1px; line-height: 1; }
+  .total-value span { font-size: 16px; color: var(--gold); margin-right: 4px; }
+  .total-pl { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .pl-badge { font-size: 11px; letter-spacing: 1px; padding: 3px 10px; border-radius: 2px; font-weight: 400; }
+  .pl-badge.pos { background: rgba(45,106,79,0.2); color: var(--green-light); border: 1px solid rgba(82,183,136,0.3); }
+  .pl-badge.neg { background: rgba(139,58,58,0.2); color: var(--red-light); border: 1px solid rgba(193,102,107,0.3); }
+  .pl-pct { font-size: 11px; color: var(--muted); }
+
+  /* SECTIONS */
+  .section { padding: 20px 16px 0; }
+  .section-title { font-size: 8px; letter-spacing: 5px; color: var(--muted); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .section-title span { color: var(--gold); }
+
+  /* P/L GRID */
+  .pl-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 16px; }
+  .pl-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 2px; padding: 12px 10px; text-align: center; }
+  .pl-period { font-size: 7px; letter-spacing: 3px; color: var(--muted); margin-bottom: 6px; }
+  .pl-amount { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 400; line-height: 1.2; }
+  .pl-amount.pos { color: var(--green); }
+  .pl-amount.neg { color: var(--red); }
+  .pl-pct-small { font-size: 9px; margin-top: 3px; }
+  .pl-pct-small.pos { color: var(--green-light); }
+  .pl-pct-small.neg { color: var(--red-light); }
+
+  /* HOLDING CARDS */
+  .holding-card {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-radius: 2px; margin-bottom: 10px; padding: 14px 16px;
+    position: relative; overflow: hidden;
+  }
+  .holding-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--gold); }
+  .holding-card.btc::before { background:#F7931A; }
+  .holding-card.pending::before { background:var(--muted); opacity:0.4; }
+  .holding-card.pending { opacity:0.7; border-style:dashed; }
+  .card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .ticker { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:500; letter-spacing:2px; color:var(--dark); line-height:1; }
+  .ticker-sub { font-size:8px; letter-spacing:2px; color:var(--muted); margin-top:2px; }
+  .current-price { text-align:right; }
+  .price-val { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:400; color:var(--dark); }
+  .price-chg { font-size:10px; margin-top:2px; }
+  .price-chg.pos { color:var(--green-light); }
+  .price-chg.neg { color:var(--red-light); }
+  .price-chg.neu { color:var(--muted); }
+  .card-metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .m-label { font-size:7px; letter-spacing:2px; color:var(--muted); margin-bottom:2px; }
+  .m-val { font-size:12px; color:var(--charcoal); font-weight:400; }
+  .m-val.pos { color:var(--green); }
+  .m-val.neg { color:var(--red); }
+  .edit-btn {
+    position:absolute; right:0; bottom:0; padding:14px 16px;
+    font-size:7px; letter-spacing:2px; color:var(--gold);
+    background:none; border:none; cursor:pointer;
+    text-decoration:underline; text-underline-offset:3px;
+    min-width:60px; min-height:44px;
+    display:flex; align-items:flex-end; justify-content:flex-end;
+    touch-action:manipulation;
+  }
+
+  /* MODAL */
+  #modal-overlay {
+    display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(26,22,16,0.85); z-index:9999;
+    align-items:flex-end; justify-content:center;
+  }
+  #modal-overlay.open { display:flex; }
+  .modal-box {
+    background:var(--warm-white); width:100%; max-width:600px;
+    border-top:2px solid var(--gold); padding:24px 20px 48px;
+    max-height:90vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .modal-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:400; letter-spacing:3px; margin-bottom:20px; color:var(--dark); }
+  .field-group { margin-bottom:16px; }
+  .field-label { font-size:8px; letter-spacing:3px; color:var(--muted); margin-bottom:6px; display:block; }
+  .field-input {
+    width:100%; background:var(--cream); border:1px solid var(--border); border-radius:2px;
+    padding:14px 12px; font-family:'Josefin Sans',sans-serif;
+    font-size:16px; color:var(--dark); font-weight:300;
+    outline:none; -webkit-appearance:none; appearance:none;
+    transition:border-color 0.2s;
+  }
+  .field-input:focus { border-color:var(--gold); }
+  .modal-actions { display:flex; gap:10px; margin-top:20px; }
+  #modal-save {
+    flex:1; background:var(--dark); color:var(--gold-light); border:none;
+    padding:16px 12px; min-height:52px; font-family:'Josefin Sans',sans-serif;
+    font-size:11px; letter-spacing:3px; cursor:pointer; touch-action:manipulation;
+  }
+  #modal-cancel {
+    flex:1; background:none; color:var(--muted); border:1px solid var(--border);
+    padding:16px 12px; min-height:52px; font-family:'Josefin Sans',sans-serif;
+    font-size:11px; letter-spacing:3px; cursor:pointer; touch-action:manipulation;
+  }
+
+  /* CHARTS */
+  .chart-section { padding:20px 16px; }
+  .chart-card { background:var(--warm-white); border:1px solid var(--border); border-radius:2px; padding:16px; margin-bottom:12px; }
+  .chart-title { font-size:8px; letter-spacing:4px; color:var(--muted); margin-bottom:14px; }
+
+  /* FOOTER */
+  footer { text-align:center; padding:24px 16px 48px; font-size:7px; letter-spacing:3px; color:var(--muted); border-top:1px solid var(--border); margin-top:10px; }
+  #price-note { font-size:9px; color:var(--muted); text-align:center; padding:4px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">GUS CAPITAL<span>PRIVATE PORTFOLIO</span></div>
+    <div class="last-update">UPDATED<br><span id="update-time">—</span></div>
+  </div>
+  <button id="refresh-btn">↻ &nbsp;REFRESH PRICES</button>
+  <div id="countdown">AUTO REFRESH IN 5:00</div>
+</header>
+
+<div class="total-section">
+  <div class="total-label">TOTAL NET WORTH (THB)</div>
+  <div class="total-value"><span>฿</span><span id="total-val">—</span></div>
+  <div class="total-pl">
+    <div class="pl-badge pos" id="total-pl-badge">+฿—</div>
+    <div class="pl-pct" id="total-pl-pct">—% overall</div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;">
+  <div class="section-title">PROFIT & LOSS <span>TIMELINE</span></div>
+</div>
+<div class="pl-grid">
+  <div class="pl-card">
+    <div class="pl-period">TODAY</div>
+    <div class="pl-amount" id="pl-day">฿—</div>
+    <div class="pl-pct-small" id="pl-day-pct">—%</div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-period">THIS MONTH</div>
+    <div class="pl-amount" id="pl-month">฿—</div>
+    <div class="pl-pct-small" id="pl-month-pct">—%</div>
+  </div>
+  <div class="pl-card">
+    <div class="pl-period">ALL TIME</div>
+    <div class="pl-amount" id="pl-all">฿—</div>
+    <div class="pl-pct-small" id="pl-all-pct">—%</div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;">
+  <div class="section-title">HOLDINGS <span id="pos-count"></span></div>
+</div>
+<div id="holdings-container" style="padding:0 16px;"></div>
+
+<div class="chart-section">
+  <div class="section-title" style="margin-bottom:14px;">ALLOCATION <span>CHARTS</span></div>
+  <div class="chart-card">
+    <div class="chart-title">PORTFOLIO WEIGHT (%)</div>
+    <div style="position:relative;height:220px;"><canvas id="donut-chart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">MARKET VALUE vs COST BASIS (THB)</div>
+    <div style="position:relative;height:200px;"><canvas id="bar-chart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">P/L PER POSITION (THB)</div>
+    <div style="position:relative;height:200px;"><canvas id="pl-bar-chart"></canvas></div>
+  </div>
+</div>
+
+<div id="price-note"></div>
+<footer>GUS CAPITAL · PRIVATE PORTFOLIO TRACKER<br>FOR PERSONAL USE ONLY</footer>
+
+<div id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">EDIT POSITION</div>
+    <input type="hidden" id="edit-key">
+    <div class="field-group">
+      <label class="field-label" for="edit-qty">QUANTITY / SHARES / UNITS</label>
+      <input class="field-input" id="edit-qty" type="number" step="any" inputmode="decimal" placeholder="0.00">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="edit-cost">TOTAL COST BASIS (THB)</label>
+      <input class="field-input" id="edit-cost" type="number" step="any" inputmode="decimal" placeholder="0.00">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="edit-avg">AVG PRICE (USD for stocks/ETF · THB for funds/BTC)</label>
+      <input class="field-input" id="edit-avg" type="number" step="any" inputmode="decimal" placeholder="0.00">
+    </div>
+    <div class="modal-actions">
+      <button id="modal-cancel">CANCEL</button>
+      <button id="modal-save">SAVE POSITION</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ── DATA ─────────────────────────────────────────────────────
+var STORAGE_KEY = 'gus_v5';
+
+var DEFAULT = {
+  usdthb: 32.37,
+  holdings: {
+    IVV:        { name:'iShares S&P 500',   qty:1.32,        costTHB:944.30,   avgUSD:715.38,   type:'etf'    },
+    SMH:        { name:'VanEck Semicond.',   qty:2.12,        costTHB:1008.63,  avgUSD:475.77,   type:'etf'    },
+    MSFT:       { name:'Microsoft Corp.',    qty:2.60,        costTHB:1109.82,  avgUSD:426.85,   type:'stock'  },
+    GOOGL:      { name:'Alphabet Inc.',      qty:0,           costTHB:0,        avgUSD:0,        type:'stock', placeholder:true },
+    SGOV:       { name:'iShares T-Bill ETF', qty:6.8420222,   costTHB:22855.30, avgUSD:100.4483, type:'etf'   },
+    SCBRMSP500: { name:'SCB RMSP500 (RMF)',  qty:3125.5906,   costTHB:63499.81, avgTHB:20.3161,  type:'th_fund'},
+    BTC:        { name:'Bitcoin',            qty:0.02351359,  costTHB:60296.05, avgTHB:2400000,  type:'crypto' }
+  }
+};
+
+var SEED = {
+  usdthb: 32.37,
+  IVV:        { price:738.04,  prev:742.75 },
+  SMH:        { price:580.76,  prev:563.88 },
+  MSFT:       { price:404.24,  prev:405.21 },
+  GOOGL:      { price:402.62,  prev:399.00 },
+  SGOV:       { price:100.49,  prev:100.49 },
+  BTC:        { price:79573,   prev:80304  },
+  SCBRMSP500: { price:20.85,   prev:20.80  }
+};
+
+function loadPortfolio() {
+  try {
+    var s = localStorage.getItem(STORAGE_KEY);
+    return s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT)); }
+}
+function savePortfolio() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio)); } catch(e) {}
+}
+
+var portfolio = loadPortfolio();
+var prices    = {};
+var donutChart, barChart, plBarChart;
+
+function applySeed() {
+  portfolio.usdthb = SEED.usdthb;
+  Object.keys(SEED).forEach(function(k) {
+    if (k !== 'usdthb') prices[k] = { price: SEED[k].price, prev: SEED[k].prev };
+  });
+}
+
+// ── BTC WEBSOCKET ─────────────────────────────────────────────
+function connectWS() {
+  try {
+    var ws = new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@miniTicker');
+    ws.onmessage = function(e) {
+      var d = JSON.parse(e.data);
+      if (d.c) {
+        var p = parseFloat(d.c);
+        var prev = prices.BTC ? prices.BTC.price : p;
+        prices.BTC = { price: p, prev: prev };
+        render();
+      }
+    };
+    ws.onerror = function() {};
+    ws.onclose = function() { setTimeout(connectWS, 5000); };
+  } catch(e) {}
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────
+var _cdTimer = null;
+function resetCountdown() {
+  clearInterval(_cdTimer);
+  var secs = 300;
+  var el = document.getElementById('countdown');
+  _cdTimer = setInterval(function() {
+    secs--;
+    var m = Math.floor(secs / 60);
+    var s = String(secs % 60).padStart(2, '0');
+    if (el) el.textContent = 'AUTO REFRESH IN ' + m + ':' + s;
+    if (secs <= 0) { doRefresh(); }
+  }, 1000);
+}
+
+function doRefresh() {
+  var btn = document.getElementById('refresh-btn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spinner"></span> UPDATING…';
+  document.getElementById('update-time').textContent = new Date().toLocaleTimeString('th-TH');
+  document.getElementById('price-note').textContent  = 'Seeded May 14 2026 · BTC live Binance';
+  savePortfolio();
+  render();
+  btn.classList.remove('loading');
+  btn.innerHTML = '↻ &nbsp;REFRESH PRICES';
+  resetCountdown();
+}
+
+// ── CALC ──────────────────────────────────────────────────────
+function calc(key) {
+  var h  = portfolio.holdings[key];
+  var fx = portfolio.usdthb;
+
+  if (h.placeholder || h.qty === 0) {
+    var lp = prices[key] ? prices[key].price : null;
+    return { key:key, h:h, marketTHB:null, costTHB:0, plTHB:null, plPct:null,
+             dayPL:null, dayPct:null, displayPrice:lp, isPlaceholder:true };
+  }
+
+  var curTHB = null, prevTHB = null, displayPrice = null;
+  if (prices[key]) {
+    if (h.type === 'th_fund') {
+      curTHB       = prices[key].price;
+      prevTHB      = prices[key].prev;
+      displayPrice = curTHB;
+    } else {
+      displayPrice = prices[key].price;
+      curTHB       = prices[key].price * fx;
+      prevTHB      = prices[key].prev  * fx;
+    }
+  }
+
+  var mkt     = curTHB  !== null ? curTHB  * h.qty : null;
+  var prevMkt = prevTHB !== null ? prevTHB * h.qty : null;
+  var cost    = h.costTHB;
+  var pl      = mkt  !== null ? mkt - cost : null;
+  var plPct   = (pl !== null && cost > 0) ? (pl / cost * 100) : null;
+  var dayPL   = (mkt && prevMkt) ? mkt - prevMkt : null;
+  var dayPct  = (dayPL && prevMkt) ? dayPL / prevMkt * 100 : null;
+
+  return { key:key, h:h, marketTHB:mkt, costTHB:cost, plTHB:pl, plPct:plPct,
+           dayPL:dayPL, dayPct:dayPct, displayPrice:displayPrice };
+}
+
+// ── FORMAT ────────────────────────────────────────────────────
+function fmt(n, d) {
+  d = d || 0;
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toLocaleString('th-TH', { minimumFractionDigits:d, maximumFractionDigits:d });
+}
+function sgn(n, d) {
+  d = d || 0;
+  if (n === null || isNaN(n)) return '—';
+  return (n >= 0 ? '+' : '') + fmt(n, d);
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function render() {
+  var keys  = Object.keys(portfolio.holdings);
+  var calcs = keys.map(calc);
+
+  var totMkt = 0, totCost = 0, allPriced = true;
+  calcs.forEach(function(c) {
+    if (c.isPlaceholder) return;
+    if (c.marketTHB !== null) totMkt += c.marketTHB; else allPriced = false;
+    totCost += c.costTHB;
+  });
+
+  var totPL    = allPriced ? totMkt - totCost : null;
+  var totPLpct = (totPL !== null && totCost > 0) ? (totPL / totCost * 100) : null;
+
+  document.getElementById('total-val').textContent =
+    allPriced ? fmt(totMkt) : '฿' + fmt(totCost) + ' (cost)';
+
+  var badge = document.getElementById('total-pl-badge');
+  if (totPL !== null) {
+    badge.textContent = (totPL >= 0 ? '+฿' : '-฿') + fmt(Math.abs(totPL));
+    badge.className   = 'pl-badge ' + (totPL >= 0 ? 'pos' : 'neg');
+    document.getElementById('total-pl-pct').textContent = sgn(totPLpct, 2) + '% overall';
+  }
+
+  var dayTot = 0;
+  calcs.forEach(function(c) { if (c.dayPL) dayTot += c.dayPL; });
+  plCard('pl-day',   'pl-day-pct',   dayTot, totMkt > 0 ? dayTot / totMkt * 100 : 0);
+  plCard('pl-month', 'pl-month-pct', null,   null);
+  plCard('pl-all',   'pl-all-pct',   totPL,  totPLpct);
+
+  var active = calcs.filter(function(c) { return !c.isPlaceholder; }).length;
+  document.getElementById('pos-count').textContent = active + ' POSITIONS';
+
+  var container = document.getElementById('holdings-container');
+  container.innerHTML = '';
+  calcs.forEach(function(c) { container.appendChild(buildCard(c)); });
+
+  renderCharts(calcs);
+}
+
+function plCard(idV, idP, val, pct) {
+  var el = document.getElementById(idV);
+  var ep = document.getElementById(idP);
+  if (val === null) { el.textContent = '—'; el.className = 'pl-amount'; ep.textContent = '—'; ep.className = 'pl-pct-small'; return; }
+  var pos = val >= 0;
+  el.className   = 'pl-amount ' + (pos ? 'pos' : 'neg');
+  el.textContent = (pos ? '+฿' : '-฿') + fmt(Math.abs(val));
+  ep.className   = 'pl-pct-small ' + (pos ? 'pos' : 'neg');
+  ep.textContent = sgn(pct, 2) + '%';
+}
+
+function buildCard(c) {
+  var div = document.createElement('div');
+  var isBTC    = c.key === 'BTC';
+  var isTHFund = c.h.type === 'th_fund';
+
+  div.className = 'holding-card' + (isBTC ? ' btc' : '') + (c.isPlaceholder ? ' pending' : '');
+
+  var sym  = isTHFund ? '฿' : '$';
+  var dec  = isTHFund ? 4 : (isBTC ? 0 : 2);
+  var pLbl = c.displayPrice !== null ? sym + fmt(c.displayPrice, dec) : '—';
+
+  if (c.isPlaceholder) {
+    div.innerHTML =
+      '<div class="card-top">' +
+        '<div><div class="ticker" style="opacity:0.45">' + c.key + '</div>' +
+        '<div class="ticker-sub">' + c.h.name.toUpperCase() + '</div></div>' +
+        '<div class="current-price">' +
+          '<div class="price-val" style="opacity:0.6">' + pLbl + '</div>' +
+          '<div class="price-chg neu" style="font-size:8px;letter-spacing:2px;color:var(--gold)">PENDING PURCHASE</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:8px;letter-spacing:2px;color:var(--muted);padding-top:4px;">No position yet — tap EDIT after DCA</div>' +
+      '<button class="edit-btn" data-key="' + c.key + '">EDIT ›</button>';
+    return div;
+  }
+
+  var plPos  = c.plTHB  !== null ? c.plTHB  >= 0 : null;
+  var dayPos = c.dayPL  !== null ? c.dayPL  >= 0 : null;
+  var dayStr = c.dayPct !== null ? sgn(c.dayPct, 2) + '%' : '—';
+  var qStr   = isBTC ? c.h.qty.toFixed(6) : isTHFund ? fmt(c.h.qty, 4) + ' u' : c.h.qty.toFixed(4);
+
+  div.innerHTML =
+    '<div class="card-top">' +
+      '<div><div class="ticker">' + c.key + '</div>' +
+      '<div class="ticker-sub">' + c.h.name.toUpperCase() + (isTHFund ? ' · NAV THB' : '') + '</div></div>' +
+      '<div class="current-price">' +
+        '<div class="price-val">' + pLbl + '</div>' +
+        '<div class="price-chg ' + (dayPos === null ? 'neu' : dayPos ? 'pos' : 'neg') + '">' +
+          (dayPos === null ? '' : dayPos ? '▲ ' : '▼ ') + dayStr + ' TODAY</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card-metrics">' +
+      '<div><div class="m-label">QTY / UNITS</div><div class="m-val">' + qStr + '</div></div>' +
+      '<div><div class="m-label">MKT VALUE</div><div class="m-val">฿' + (c.marketTHB !== null ? fmt(c.marketTHB) : '—') + '</div></div>' +
+      '<div><div class="m-label">COST BASIS</div><div class="m-val">฿' + fmt(c.costTHB) + '</div></div>' +
+      '<div><div class="m-label">P/L (THB)</div><div class="m-val ' + (plPos === null ? '' : plPos ? 'pos' : 'neg') + '">' +
+        (c.plTHB !== null ? (plPos ? '+฿' : '-฿') + fmt(Math.abs(c.plTHB)) : '—') + '</div></div>' +
+      '<div><div class="m-label">P/L %</div><div class="m-val ' + (plPos === null ? '' : plPos ? 'pos' : 'neg') + '">' +
+        (c.plPct !== null ? sgn(c.plPct, 2) + '%' : '—') + '</div></div>' +
+      '<div><div class="m-label">DAY P/L</div><div class="m-val ' + (dayPos === null ? '' : dayPos ? 'pos' : 'neg') + '">' +
+        (c.dayPL !== null ? (dayPos ? '+฿' : '-฿') + fmt(Math.abs(c.dayPL)) : '—') + '</div></div>' +
+    '</div>' +
+    '<button class="edit-btn" data-key="' + c.key + '">EDIT ›</button>';
+
+  return div;
+}
+
+// ── CHARTS ────────────────────────────────────────────────────
+function renderCharts(calcs) {
+  var labels = calcs.map(function(c) { return c.key; });
+  var colors = ['#B8963E','#8B7335','#4A3728','#D4AF5A','#6B8F71','#C4A44B','#F7931A'];
+
+  var donutData = calcs.map(function(c) { return c.marketTHB || c.costTHB || 0; });
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(document.getElementById('donut-chart'), {
+    type: 'doughnut',
+    data: { labels:labels, datasets:[{ data:donutData, backgroundColor:colors, borderColor:'#FAF7F2', borderWidth:3, hoverOffset:6 }] },
+    options: {
+      plugins: {
+        legend: { position:'bottom', labels:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:10 }, padding:12 }},
+        tooltip: { callbacks: { label: function(ctx) {
+          var total = donutData.reduce(function(a,b){return a+b;},0);
+          return ' ' + ctx.label + ': ฿' + fmt(ctx.raw) + ' (' + (total>0?(ctx.parsed/total*100).toFixed(1):'0') + '%)';
+        }}}
+      },
+      cutout:'62%'
+    }
+  });
+
+  var mktVals  = calcs.map(function(c) { return c.marketTHB || 0; });
+  var costVals = calcs.map(function(c) { return c.costTHB; });
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('bar-chart'), {
+    type:'bar',
+    data:{ labels:labels, datasets:[
+      { label:'Market Value', data:mktVals,  backgroundColor:'#B8963E', borderRadius:2 },
+      { label:'Cost Basis',   data:costVals, backgroundColor:'#8A7D6B55', borderRadius:2 }
+    ]},
+    options:{
+      plugins:{ legend:{ labels:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:9 }, padding:10 }}},
+      scales:{
+        x:{ ticks:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:9 }}, grid:{ color:'rgba(184,150,62,0.08)' }},
+        y:{ ticks:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:9 }, callback:function(v){ return '฿'+fmt(v); }}, grid:{ color:'rgba(184,150,62,0.08)' }}
+      }
+    }
+  });
+
+  var plVals   = calcs.map(function(c) { return c.plTHB || 0; });
+  var plColors = plVals.map(function(v) { return v>=0 ? '#2D6A4F' : '#8B3A3A'; });
+  if (plBarChart) plBarChart.destroy();
+  plBarChart = new Chart(document.getElementById('pl-bar-chart'), {
+    type:'bar',
+    data:{ labels:labels, datasets:[{ label:'P/L', data:plVals, backgroundColor:plColors, borderRadius:2 }]},
+    options:{
+      plugins:{ legend:{ display:false }},
+      scales:{
+        x:{ ticks:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:9 }}, grid:{ color:'rgba(184,150,62,0.08)' }},
+        y:{ ticks:{ color:'#8A7D6B', font:{ family:'Josefin Sans', size:9 }, callback:function(v){ return (v>=0?'+':'')+'฿'+fmt(v); }}, grid:{ color:'rgba(184,150,62,0.08)' }}
+      }
+    }
+  });
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function openModal(key) {
+  var h = portfolio.holdings[key];
+  document.getElementById('modal-title').textContent = 'EDIT — ' + key;
+  document.getElementById('edit-key').value          = key;
+  document.getElementById('edit-qty').value          = h.qty;
+  document.getElementById('edit-cost').value         = h.costTHB;
+  document.getElementById('edit-avg').value          = h.avgUSD || h.avgTHB || '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  if (document.activeElement) document.activeElement.blur();
+}
+function saveEdit() {
+  var key  = document.getElementById('edit-key').value;
+  var qty  = parseFloat(document.getElementById('edit-qty').value);
+  var cost = parseFloat(document.getElementById('edit-cost').value);
+  var avg  = parseFloat(document.getElementById('edit-avg').value);
+  if (isNaN(qty) || isNaN(cost)) { alert('Enter valid numbers for Qty and Cost Basis.'); return; }
+  var h = portfolio.holdings[key];
+  h.qty     = qty;
+  h.costTHB = cost;
+  if (qty > 0) delete h.placeholder;
+  if (!isNaN(avg)) {
+    if (h.type === 'th_fund' || key === 'BTC') h.avgTHB = avg;
+    else h.avgUSD = avg;
+  }
+  savePortfolio();
+  closeModal();
+  render();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+function init() {
+  applySeed();
+  render();
+  connectWS();
+  resetCountdown();
+  document.getElementById('update-time').textContent = new Date().toLocaleTimeString('th-TH');
+  document.getElementById('price-note').textContent  = 'Seeded May 14 2026 · BTC live Binance WebSocket';
+
+  /* Every addEventListener wired here — zero inline handlers */
+  document.getElementById('refresh-btn').addEventListener('click',   doRefresh);
+  document.getElementById('modal-save').addEventListener('click',    saveEdit);
+  document.getElementById('modal-cancel').addEventListener('click',  closeModal);
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  /* Event delegation — survives innerHTML re-renders */
+  document.getElementById('holdings-container').addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-key]');
+    if (btn) { e.preventDefault(); openModal(btn.dataset.key); }
+  });
+}
+
+/* Safe init regardless of when script runs */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
